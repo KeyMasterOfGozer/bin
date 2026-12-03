@@ -138,14 +138,4 @@ dmypy.json
 # Pyre type checker
 .pyre/
 
-# CrossOver game shortcuts (symlinks into ~/Library/Application Support/CrossOver,
-# machine-specific). CrossOver adds a new one per installed game; list it here too.
-/ad2024v1.0
-/cosmicleash
-/femboysurvival
-/game
-/housechores-beta0.17.2
-/housechores-v1.1.0
-/srte
-/tqlauncher
-/uss
+.claude/

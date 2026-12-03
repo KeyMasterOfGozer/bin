@@ -59,5 +59,10 @@ done
 
 # Refresh the Services / Quick Actions menus.
 /System/Library/CoreServices/pbs -flush 2>/dev/null || true
-echo "Done. If an action is missing from Finder's right-click menu, enable it in"
-echo "System Settings > General > Login Items & Extensions > Finder, or log out and back in."
+cat <<'EOF'
+Done. In Finder, right-click a file and look under Quick Actions (or Services).
+If an action is missing, enable it in either place:
+  - Finder: right-click a file > Quick Actions > Customize...
+  - System Settings > Keyboard > Keyboard Shortcuts... > Services > Files and Folders
+Still missing? Run `killall Finder`, or log out and back in.
+EOF

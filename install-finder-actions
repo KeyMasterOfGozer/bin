@@ -1,0 +1,63 @@
+#!/bin/zsh
+# Install the Finder Quick Actions kept in ~/bin/finder-actions
+# (Copy Path, Touch, Give Execute Privs) into ~/Library/Services.
+#
+# Usage: install-finder-actions          install / update all of them
+#        install-finder-actions --list   show what would be installed
+#
+# Workflows are copied, not symlinked: macOS does not reliably register
+# services that are symlinks. To change one, edit it in Automator, then copy
+# it back into finder-actions/ and commit (or run with --capture).
+#
+#        install-finder-actions --capture   copy the installed versions back
+#                                           into the repo (after editing)
+
+set -euo pipefail
+
+SRC="${0:A:h}/finder-actions"
+DEST="$HOME/Library/Services"
+
+workflows=("$SRC"/*.workflow(N))
+if (( ${#workflows} == 0 )); then
+  echo "No .workflow bundles found in $SRC" >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  --list)
+    for w in $workflows; do echo "${w:t}"; done
+    exit 0
+    ;;
+  --capture)
+    for w in $workflows; do
+      name="${w:t}"
+      if [[ -d "$DEST/$name" ]]; then
+        rm -rf "$w"
+        ditto --norsrc --noextattr --noacl "$DEST/$name" "$w"
+        echo "captured  $name"
+      else
+        echo "skipped   $name (not installed)"
+      fi
+    done
+    exit 0
+    ;;
+  "") ;;
+  *)
+    echo "Unknown option: $1" >&2
+    exit 2
+    ;;
+esac
+
+mkdir -p "$DEST"
+for w in $workflows; do
+  name="${w:t}"
+  rm -rf "$DEST/$name"
+  ditto --norsrc --noextattr --noacl "$w" "$DEST/$name"
+  xattr -dr com.apple.quarantine "$DEST/$name" 2>/dev/null || true
+  echo "installed $name"
+done
+
+# Refresh the Services / Quick Actions menus.
+/System/Library/CoreServices/pbs -flush 2>/dev/null || true
+echo "Done. If an action is missing from Finder's right-click menu, enable it in"
+echo "System Settings > General > Login Items & Extensions > Finder, or log out and back in."
